@@ -1,6 +1,6 @@
 import session from "express-session"
 import { PrismaSessionStore } from "@quixo3/prisma-session-store"
-import { prisma } from "../lib/prisma"
+import { prisma } from "../lib/prisma.js"
 
 const pgStore = new PrismaSessionStore(prisma, {
   checkPeriod: 2 * 60 * 1000,

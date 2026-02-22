@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs"
 import { Strategy as LocalStrategy } from "passport-local"
-import { prisma } from "../lib/prisma"
+import { prisma } from "../lib/prisma.js"
 
 const verifyCallback = async (username, password, done) => {
   try {

@@ -1,0 +1,21 @@
+<form action="/sign-up" method="post" class="form">
+  <h1>Register a new account</h1>
+  <p>Already have an account? <a href="/sign-up">Log in</a>
+  <div class="fields">
+      <p>
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username"
+            value=<%= locals.defaults?.username || "" %>>
+      </p>
+      <p>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password">
+      </p>
+      <p>
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword">
+      </p>
+  </div>
+
+  <button type="submit" class="button">Register</button>
+</form>

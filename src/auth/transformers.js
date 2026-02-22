@@ -1,4 +1,4 @@
-import { prisma } from "../lib/prisma"
+import { prisma } from "../lib/prisma.js"
 
 const serializer = (user, done) => {
   done(null, user.id)
