@@ -1,0 +1,34 @@
+<main class="container">
+  <div class="nav">
+    <div class="actions">
+      <a class="button" href="<%= path + '?newfolder=true' %>">
+        New Folder
+      </a class="button">
+      <a class="button" href="<%= path + '?upload=true' %>">
+        New File
+      </a>
+      <a class="button">
+        Share Folder
+      </a>
+      <a class="button">
+        Delete Folder
+      </a>
+      <% if (locals.upload)  {%>
+      <%- include("./fileUpload.ejs") %>
+      <% } else if (locals.newfolder) {%>
+      <%- include("./newFolder.ejs") %>
+      <% } %>
+    </div>
+    <div class="explorer"></div>
+  </div>
+  <div class="view">
+    <div class="path"></div>
+    <div class="entries">
+      <div class="params">
+        <a href="#">Name</a>
+        <a href="#">Size</a>
+        <a href="#">Created</a>
+      </div>
+    </div>
+  </div>
+</main>

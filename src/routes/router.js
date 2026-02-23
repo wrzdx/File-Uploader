@@ -1,10 +1,14 @@
-import { Router } from "express";
-import controller from "../controllers/controller.js";
+import { Router } from "express"
+import controller from "../controllers/controller.js"
 
 const router = Router()
 
 router.get("/", controller.getHome)
 router.get("/login", controller.getLogin)
 router.get("/sign-up", controller.getSignUp)
+router.get("/logout", controller.getLogout)
+router.get("/*path", controller.getFolder)
+router.post("/login", controller.postLogin)
+router.post("/sign-up", controller.postSignUp)
 
 export default router

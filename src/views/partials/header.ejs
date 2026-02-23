@@ -1,7 +1,11 @@
 <header class="header">
-    <div class="logo">
-      File Uploader
-    </div>
-    <a href="/login" class="navlink">Login</a>
-    <a href="/sign-up" class="navlink">Sign Up</a>
-  </header>
+  <a class="logo" href="/">
+    File Uploader
+  </a>
+  <% if (!locals.currentUser) { %>
+  <a href="/login" class="navlink button">Login</a>
+  <a href="/sign-up" class="navlink button">Sign Up</a>
+  <% } else { %>
+  <a href="/logout" class="navlink button">Logout</a>
+  <% } %>
+</header>

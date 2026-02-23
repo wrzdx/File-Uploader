@@ -3,7 +3,7 @@ const checkAuthentication = (req, res, next) => {
     return next()
   }
 
-  res.redirect("/sign-in")
+  res.redirect("/login")
 }
 
 const checkIsAdmin = (req, res, next) => {

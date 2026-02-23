@@ -4,20 +4,20 @@ import { prisma } from "../lib/prisma.js"
 
 const verifyCallback = async (username, password, done) => {
   try {
-    const member = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
       where: { username },
     })
-    if (!member) {
+    if (!user) {
       return done(null, false, { message: "Incorrect username" })
     }
 
-    const match = await bcrypt.compare(password, member.password)
+    const match = await bcrypt.compare(password, user.password)
 
     if (!match) {
       return done(null, false, { message: "Incorrect password" })
     }
 
-    return done(null, member)
+    return done(null, user)
   } catch (err) {
     return done(err)
   }
