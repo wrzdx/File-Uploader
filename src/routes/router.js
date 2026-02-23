@@ -10,5 +10,6 @@ router.get("/logout", controller.getLogout)
 router.get("/*path", controller.getFolder)
 router.post("/login", controller.postLogin)
 router.post("/sign-up", controller.postSignUp)
+router.post("/upload-file", controller.postUpload)
 
 export default router

@@ -6,6 +6,7 @@ import localStrategy from "./auth/strategy.js"
 import passport from "passport"
 import { deserializer, serializer } from "./auth/transformers.js"
 
+
 const PORT = process.env.PORT || 8000
 
 const app = express()

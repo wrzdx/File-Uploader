@@ -127,8 +127,12 @@ body {
 
 .withSvg {
   display: flex;
-  gap: 1ch;
+  gap: 0.75ch;
   align-items: center;
+}
+
+.withSvg svg {
+  flex: none;
 }
 
 .footer {
@@ -304,25 +308,42 @@ body {
 .entries {
   padding-inline: 1.2rem;
   display: grid;
-  grid-template-columns: 1fr repeat(2, 15rem);
+  grid-template-columns: 1fr repeat(3, 12rem);
   grid-auto-rows: 2.5rem;
+  row-gap: 0.25rem;
 }
 
-.params {
-  grid-column: span 3;
+.entries > * {
   display: grid;
   grid-template-columns: subgrid;
+  grid-column: span 4;
 }
 
-.params a {
+.params a,
+.entry {
   text-decoration: none;
   color: var(--text-muted);
-  display: flex;
   align-items: center;
-  padding: 0 0.8rem;
   border-radius: 0.5rem;
   font-weight: 500;
 }
+
+.entry p {
+  padding: 0 0.8rem;
+}
+
+
+.params a {
+  display: flex;
+   padding: 0 0.8rem;
+}
+.entry {
+  background-color: var(--bg-light);
+  border: 2px solid var(--border);
+}
+
+.entry:hover,
 .params a:hover {
   background-color: var(--bg-light);
+  color: var(--text);
 }

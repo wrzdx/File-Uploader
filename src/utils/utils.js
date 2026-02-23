@@ -1,14 +1,37 @@
 export function parsePath(path) {
-    const parsed = path.slice(1).split("/")
-    const urls = []
-    let acc = "/"
-    parsed.forEach((element) => {
-        acc+=element + "/"
-        urls.push({
-            url: acc,
-            name: element
-        })
+  const parsed = path.slice(1).split("/")
+  const urls = []
+  let acc = "/"
+  parsed.forEach((element) => {
+    acc += element + "/"
+    urls.push({
+      url: acc,
+      name: element,
     })
+  })
 
-    return urls
+  return urls
+}
+export function formatDate(date) {
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(date)
+}
+
+export function formatSize(size) {
+  if (!size) {
+    return "--"
+  }
+  if (size < 2 ** 10) {
+    return size + " B"
+  }
+  size = Math.round(size / 2 ** 10)
+  if (size < 2 ** 10) {
+    return size + " KB"
+  }
+  size = Math.round(size / 2 ** 10)
+
+  return size + " MB"
 }
