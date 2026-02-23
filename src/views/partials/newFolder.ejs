@@ -1,8 +1,8 @@
 <div class="backdrop">
-  <a class="overlay" href="/"></a>
-  <form action="/" method="get" class="form">
+  <a class="overlay" href="<%= path %>"></a>
+  <form action="/newfolder" method="post" class="form">
     <h3>New Folder</h3>
-    <a type="button" class="close" href="/"><svg
+    <a type="button" class="close" href="<%= path %>"><svg
           xmlns="http://www.w3.org/2000/svg" width="24" height="24"
           viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round"
@@ -13,6 +13,7 @@
     <p>
       <label for="name">Name</label>
       <input type="text" name="name" id="name">
+      <input type="hidden" value="<%= path %>">
     </p>
     <button class="submit button">Create Folder</button>
   </form>

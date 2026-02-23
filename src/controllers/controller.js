@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs"
 import { prisma } from "../lib/prisma.js"
 import { checkAuthentication } from "../middlewares/middlewares.js"
 import { matchedData, query } from "express-validator"
+import { parsePath } from "../utils/utils.js"
 
 const getHome = [
   checkAuthentication,
@@ -72,6 +73,7 @@ const getFolder = [
       entries: [],
       upload,
       newfolder,
+      parsePath
     })
   },
 ]

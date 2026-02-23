@@ -1,28 +1,22 @@
 <main class="container">
-  <div class="nav">
-    <div class="actions">
-      <a class="button" href="<%= path + '?newfolder=true' %>">
-        New Folder
-      </a class="button">
-      <a class="button" href="<%= path + '?upload=true' %>">
-        New File
-      </a>
-      <a class="button">
-        Share Folder
-      </a>
-      <a class="button">
-        Delete Folder
-      </a>
-      <% if (locals.upload)  {%>
-      <%- include("./fileUpload.ejs") %>
-      <% } else if (locals.newfolder) {%>
-      <%- include("./newFolder.ejs") %>
-      <% } %>
-    </div>
-    <div class="explorer"></div>
-  </div>
+  <%- include("./nav") %>
   <div class="view">
-    <div class="path"></div>
+    <ul class="path">
+      <% parsePath(path).forEach((element, idx) => { %>
+      <li>
+        <% if (idx != 0) { %>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+            fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16"
+            part="svg">
+          <path fill-rule="evenodd"
+              d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z">
+          </path>
+        </svg>
+        <% } %>
+        <a href="<%= element.url %>"><%= element.name %></a>
+      </li>
+      <% }); %>
+    </ul>
     <div class="entries">
       <div class="params">
         <a href="#">Name</a>
