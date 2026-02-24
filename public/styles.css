@@ -162,6 +162,15 @@ body {
   width: 24rem;
 }
 
+.sign-in-error {
+  margin-top: 0.5rem;
+  display: flex;
+  gap: 0.5ch;
+}
+
+.sign-in-error svg {
+  flex: none;
+}
 .form h1 {
   text-align: center;
   font-size: 1.6rem;
@@ -335,16 +344,14 @@ body {
   padding: 0 0.8rem;
 }
 
-
 .params a {
   display: flex;
-   padding: 0 0.8rem;
+  padding: 0 0.8rem;
 }
 .entry {
   background-color: var(--bg-light);
   border: 2px solid var(--border);
 }
-
 
 .entry:hover:not(:has(.entityActions .button:hover)),
 .params a:hover {
@@ -367,4 +374,3 @@ body {
 .entityActions .button:hover {
   background-color: var(--border);
 }
-
