@@ -8,7 +8,7 @@ import upload from "../lib/multer.js"
 
 const getHome = [
   checkAuthentication,
-  (req, res) => res.redirect("/" + req.user.username),
+  (req, res) => res.redirect("/folders/" + req.user.username),
 ]
 
 const getLogin = (req, res) => {
@@ -69,7 +69,7 @@ const getFolder = [
     .toBoolean(),
   async (req, res) => {
     const { upload, newfolder } = matchedData(req)
-    const decodedPath = decodeURIComponent(req.path)
+    const decodedPath = '/' + req.params.path.join("/")
     const children = await prisma.$queryRaw`
     WITH RECURSIVE tree AS (
       SELECT *, '/' || name AS path
@@ -85,7 +85,7 @@ const getFolder = [
     ) 
 
     SELECT * FROM "Entity" WHERE parent_id IN (SELECT id
-    FROM tree WHERE path=${decodedPath});
+    FROM tree WHERE path=${decodedPath} AND type='FOLDER');
     `
 
     res.render("index", {
@@ -140,7 +140,7 @@ const postUpload = [
         owner: { connect: { id: req.user.id } },
       },
     })
-    res.redirect(req.body.path)
+    res.redirect("/folders" + req.body.path)
   },
 ]
 
@@ -163,8 +163,10 @@ const postCreateFolder = [
 
     SELECT * FROM tree WHERE path=${req.body.path} AND type='FOLDER';
     `
+    console.log(req.body.path)
 
     const parent = searchResult[0]
+    console.log(parent)
     await prisma.entity.create({
       data: {
         name: req.body.name,
@@ -173,7 +175,7 @@ const postCreateFolder = [
         owner: { connect: { id: req.user.id } },
       },
     })
-    res.redirect(req.body.path)
+    res.redirect("/folders" + req.body.path)
   },
 ]
 

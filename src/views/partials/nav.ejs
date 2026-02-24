@@ -1,6 +1,6 @@
 <div class="nav">
     <div class="actions">
-      <a class="button withSvg" href="<%= path + '?newfolder=true' %>">
+      <a class="button withSvg" href="<%="/folders" + path + '?newfolder=true' %>">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
             fill="currentColor" class="bi bi-folder-plus" viewBox="0 0 16 16"
             part="svg">
@@ -13,7 +13,7 @@
         </svg>
         New Folder
       </a class="button">
-      <a class="button withSvg" href="<%= path + '?upload=true' %>">
+      <a class="button withSvg" href="<%="/folders" + path + '?upload=true' %>">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
             fill="currentColor" class="bi bi-file-earmark-plus"
             viewBox="0 0 16 16" part="svg">
