@@ -24,7 +24,8 @@
         <a href="#">Created</a>
       </div>
       <% children.forEach((entity) => {%>
-      <a href="<%="/folders" + path + "/"+ entity.name %>" class="entry">
+      <a href="<%=entity.type === 'FOLDER' ? "/folders" + path + "/"+ entity.name: "/download/" + entity.id %>"
+          class="entry">
         <p class="withSvg">
           <% if (entity.type === 'FOLDER') {%>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"

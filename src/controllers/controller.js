@@ -1,8 +1,9 @@
 import passport from "passport"
 import bcrypt from "bcryptjs"
+import path from "path"
 import { EntityType, prisma } from "../lib/prisma.js"
 import { checkAuthentication } from "../middlewares/middlewares.js"
-import { matchedData, query } from "express-validator"
+import { matchedData, param, query } from "express-validator"
 import { formatDate, formatSize, parsePath } from "../utils/utils.js"
 import upload from "../lib/multer.js"
 
@@ -69,7 +70,7 @@ const getFolder = [
     .toBoolean(),
   async (req, res) => {
     const { upload, newfolder } = matchedData(req)
-    const decodedPath = '/' + req.params.path.join("/")
+    const decodedPath = "/" + req.params.path.join("/")
     const children = await prisma.$queryRaw`
     WITH RECURSIVE tree AS (
       SELECT *, '/' || name AS path
@@ -134,7 +135,7 @@ const postUpload = [
       data: {
         name: decodedName,
         type: EntityType.FILE,
-        source_url: req.file.path,
+        source_url: req.file.filename,
         size: req.file.size,
         parent: parent ? { connect: { id: parent.id } } : undefined,
         owner: { connect: { id: req.user.id } },
@@ -163,10 +164,10 @@ const postCreateFolder = [
 
     SELECT * FROM tree WHERE path=${req.body.path} AND type='FOLDER';
     `
-    console.log(req.body.path)
+    // console.log(req.body.path)
 
     const parent = searchResult[0]
-    console.log(parent)
+    // console.log(parent)
     await prisma.entity.create({
       data: {
         name: req.body.name,
@@ -176,6 +177,21 @@ const postCreateFolder = [
       },
     })
     res.redirect("/folders" + req.body.path)
+  },
+]
+
+const getDownload = [
+  checkAuthentication,
+  param("id").toInt(),
+  async (req, res) => {
+    const { id } = matchedData(req)
+    const file = await prisma.entity.findUnique({
+      where: {
+        id,
+      },
+    })
+    const filePath = path.join(process.cwd(), "uploads", file.source_url)
+    res.download(filePath, file.name)
   },
 ]
 
@@ -189,4 +205,5 @@ export default {
   getFolder,
   postUpload,
   postCreateFolder,
+  getDownload,
 }
