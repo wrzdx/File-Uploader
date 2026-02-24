@@ -1,5 +1,4 @@
 export function parsePath(path) {
-  console.log(path)
   const parsed = path.slice(1).split("/")
   const urls = []
   let acc = "/folders"

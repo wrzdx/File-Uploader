@@ -100,7 +100,7 @@ body {
 .logo {
   margin-right: auto;
   font-weight: 700;
-  font-size: 1.75rem;
+  font-size: 1.7rem;
   color: var(--text);
   text-decoration: none;
 }
@@ -120,7 +120,7 @@ body {
 
 .navlink {
   text-decoration: none;
-  padding: 0.75rem 1rem;
+  padding: 0.7rem 1rem;
   font-weight: 500;
   font-size: 1.1rem;
 }
@@ -350,8 +350,26 @@ body {
   border: 2px solid var(--border);
 }
 
-.entry:hover,
+
+.entry:hover:not(:has(.entityActions .button:hover)),
 .params a:hover {
   background-color: var(--bg-light);
   color: var(--text);
 }
+
+.entityActions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.entityActions .button {
+  padding: 0.4rem;
+  border: none;
+}
+
+.entityActions .button:hover {
+  background-color: var(--border);
+}
+
