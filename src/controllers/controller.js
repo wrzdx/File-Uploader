@@ -68,8 +68,10 @@ const getFolder = [
     .isBoolean()
     .withMessage("Incorrect query")
     .toBoolean(),
+  query("sort").optional(),
+  query("desc").optional().toBoolean(),
   async (req, res) => {
-    const { upload, newfolder } = matchedData(req)
+    const { upload, newfolder, sort, desc } = matchedData(req)
     const decodedPath = "/" + req.params.path.join("/")
     const [parent, ...children] = await prisma.$queryRaw`
     WITH RECURSIVE tree AS (
@@ -94,8 +96,15 @@ const getFolder = [
       WHERE parent_id IN (
         SELECT id FROM tree WHERE path = ${decodedPath} AND type='FOLDER'
       )
-    ) ORDER BY id;
+    ) 
     `
+    children.sort((a, b) => {
+      if (a[sort] < b[sort]) return desc ? 1 : -1
+      if (a[sort] > b[sort]) return desc ? -1 : 1
+      return 0
+    })
+    console.log(children)
+    console.log(sort, desc)
     res.render("index", {
       title: "File Uploader | Home",
       page: "explorer",
@@ -105,10 +114,24 @@ const getFolder = [
       children,
       upload,
       newfolder,
+      desc: !!desc,
       parsePath,
       formatDate,
       formatSize,
     })
+  },
+]
+
+const getFolderContent = [
+  checkAuthentication,
+  async (req, res) => {
+    const content = await prisma.entities.findMand({
+      where: {
+        parent_id: +req.params.id,
+        type: EntityType.FOLDER,
+      },
+    })
+    res.json(content)
   },
 ]
 
@@ -180,7 +203,7 @@ const postRename = [
 ]
 
 const postDelete = [
-  checkAuthentication, 
+  checkAuthentication,
   async (req, res) => {
     await prisma.$queryRaw`
       WITH RECURSIVE tree AS (
@@ -215,4 +238,5 @@ export default {
   getDownload,
   postRename,
   postDelete,
+  getFolderContent,
 }
