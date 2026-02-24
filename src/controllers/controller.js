@@ -6,6 +6,8 @@ import { checkAuthentication } from "../middlewares/middlewares.js"
 import { matchedData, param, query } from "express-validator"
 import { formatDate, formatSize, parsePath } from "../utils/utils.js"
 import upload from "../lib/multer.js"
+import { unlink } from "fs/promises"
+
 
 const getHome = [
   checkAuthentication,
@@ -103,8 +105,6 @@ const getFolder = [
       if (a[sort] > b[sort]) return desc ? -1 : 1
       return 0
     })
-    console.log(children)
-    console.log(sort, desc)
     res.render("index", {
       title: "File Uploader | Home",
       page: "explorer",
@@ -147,7 +147,7 @@ const postUpload = [
       data: {
         name: decodedName,
         type: EntityType.FILE,
-        source_url: req.file.filename,
+        source_url: req.file.path,
         size: req.file.size,
         parent: { connect: { id: +req.body.parent_id } },
         owner: { connect: { id: req.user.id } },
@@ -182,7 +182,7 @@ const getDownload = [
         id,
       },
     })
-    const filePath = path.join(process.cwd(), "uploads", file.source_url)
+    const filePath = path.join(process.cwd(), file.source_url)
     res.download(filePath, file.name)
   },
 ]
@@ -205,7 +205,7 @@ const postRename = [
 const postDelete = [
   checkAuthentication,
   async (req, res) => {
-    await prisma.$queryRaw`
+    const deleted = await prisma.$queryRaw`
       WITH RECURSIVE tree AS (
         SELECT *, '/' || name AS path
         FROM "Entity"
@@ -218,9 +218,16 @@ const postDelete = [
         JOIN tree ON e.parent_id = tree.id 
       ) 
 
-      DELETE FROM "Entity" WHERE id IN (SELECT id 
-      FROM tree)
+      DELETE FROM "Entity" WHERE id IN (SELECT id FROM tree)
+      RETURNING *;
     `
+    await Promise.all(
+      deleted
+        .filter((e) => e.type === EntityType.FILE)
+        .map((e) =>
+          unlink(e.source_url).catch(() => {}),
+        ),
+    )
     res.redirect("/folders" + req.body.path)
   },
 ]
