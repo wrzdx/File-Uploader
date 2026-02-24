@@ -179,6 +179,29 @@ const postRename = [
   },
 ]
 
+const postDelete = [
+  checkAuthentication, 
+  async (req, res) => {
+    await prisma.$queryRaw`
+      WITH RECURSIVE tree AS (
+        SELECT *, '/' || name AS path
+        FROM "Entity"
+        WHERE id=${req.body.id}
+
+        UNION ALL
+
+        SELECT e.*, tree.path || '/' || e.name AS path
+        FROM "Entity" e
+        JOIN tree ON e.parent_id = tree.id 
+      ) 
+
+      DELETE FROM "Entity" WHERE id IN (SELECT id 
+      FROM tree)
+    `
+    res.redirect("/folders" + req.body.path)
+  },
+]
+
 export default {
   getHome,
   getLogin,
@@ -191,4 +214,5 @@ export default {
   postCreateFolder,
   getDownload,
   postRename,
+  postDelete,
 }

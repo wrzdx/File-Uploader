@@ -25,7 +25,7 @@
       </div>
       <% children.forEach((entity) => {%>
       <a href="<%=entity.type === 'FOLDER' ? "/folders" + path + "/"+ entity.name: "/download/" + entity.id %>"
-          class="entry">
+          class="entry" data-id="<%= entity.id %>">
         <p class="withSvg">
           <% if (entity.type === 'FOLDER') {%>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -50,8 +50,7 @@
         </p>
         <p><%= formatDate(entity.create_at) %></p>
         <p class="entityActions">
-          <button aria-label="Edit" title="Edit" class="button edit"
-              data-id="<%= entity.id %>">
+          <button aria-label="Edit" title="Edit" class="button edit">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -62,8 +61,7 @@
                   d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />
             </svg>
           </button>
-          <button aria-label="Delete" title="Delete" class="button"
-              data-id="<%= entity.id %>">
+          <button aria-label="Delete" title="Delete" class="button delete">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                 fill="currentColor" class="bi bi-trash" viewBox="0 0 16 16"
                 part="svg">
@@ -86,11 +84,42 @@
   document.querySelectorAll(".entry")
     .forEach((entry) => {
       const editBtn = entry.querySelector(".edit")
+      const deleteBtn = entry.querySelector(".delete")
       const nameEl = entry.querySelector('.name')
-      editBtn.addEventListener(('click'), async (e) => {
+      const path = "<%= path %>"
+      const id = entry.dataset.id
+      deleteBtn.addEventListener('click', async (e) => {
         e.preventDefault()
-        const path = "<%= path %>"
-        const id = editBtn.dataset.id
+        const confirmation = confirm(
+          'Are you sure you want to delete the folder?')
+        if (!confirmation) {
+          return
+        }
+        try {
+          const response = await fetch("/delete", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              path,
+              id
+            })
+          })
+
+          if (response.ok) {
+            window.location.reload();
+          } else {
+            console.error("Failed to rename:", response
+              .statusText)
+          }
+        } catch (err) {
+          console.error(err)
+        }
+      })
+
+      editBtn.addEventListener('click', async (e) => {
+        e.preventDefault()
         const input = document.createElement("input")
         input.type = "text"
         input.value = nameEl.textContent
@@ -135,5 +164,6 @@
           }
         })
       })
+
     })
 </script>

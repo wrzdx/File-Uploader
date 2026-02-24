@@ -14,5 +14,6 @@ router.post("/sign-up", controller.postSignUp)
 router.post("/upload-file", controller.postUpload)
 router.post("/newfolder", controller.postCreateFolder)
 router.post("/rename", controller.postRename)
+router.post("/delete", controller.postDelete)
 
 export default router
