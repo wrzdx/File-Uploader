@@ -291,6 +291,10 @@ body {
   gap: 0.25rem;
   color: var(--text-muted);
 }
+
+.path li svg {
+  flex: none;
+}
 .path li a {
   text-decoration: none;
   color: var(--text-muted);
@@ -317,6 +321,10 @@ body {
   display: grid;
   grid-template-columns: subgrid;
   grid-column: span 4;
+}
+
+.params a:last-child {
+  grid-column: span 2;
 }
 
 .params a,

@@ -1,12 +1,13 @@
 export function parsePath(path) {
   const parsed = path.slice(1).split("/")
   const urls = []
-  let acc = "/"
+  let acc = ""
   parsed.forEach((element) => {
-    acc += element + "/"
+    const decodedName = decodeURIComponent(element);
+    acc += "/" + decodedName 
     urls.push({
       url: acc,
-      name: element,
+      name: decodedName,
     })
   })
 

@@ -69,27 +69,29 @@ const getFolder = [
     .toBoolean(),
   async (req, res) => {
     const { upload, newfolder } = matchedData(req)
-
+    const decodedPath = decodeURIComponent(req.path)
     const children = await prisma.$queryRaw`
     WITH RECURSIVE tree AS (
-      SELECT *, name AS path
+      SELECT *, '/' || name AS path
       FROM "Entity"
-      WHERE parent_id IS NULL  
+      WHERE parent_id IS NULL
 
       UNION ALL
 
       SELECT e.*, tree.path || '/' || e.name AS path
       FROM "Entity" e
       JOIN tree ON e.parent_id = tree.id 
-      WHERE ${req.path} LIKE tree.path || '/' || e.name || '%'
-    )
-    SELECT * FROM "Entity" WHERE parent_id IN (SELECT id FROM tree);
+      WHERE ${decodedPath} LIKE tree.path || '/' || e.name || '%'
+    ) 
+
+    SELECT * FROM "Entity" WHERE parent_id IN (SELECT id
+    FROM tree WHERE path=${decodedPath});
     `
-    console.log(children)
+
     res.render("index", {
       title: "File Uploader | Home",
       page: "explorer",
-      path: req.path,
+      path: decodedPath,
       currentUser: req.user,
       children,
       upload,
@@ -111,18 +113,19 @@ const postUpload = [
 
     const searchResult = await prisma.$queryRaw`
     WITH RECURSIVE tree AS (
-      SELECT *, name AS path
+      SELECT *, '/' || name AS path
       FROM "Entity"
-      WHERE parent_id IS NULL  
+      WHERE parent_id IS NULL
 
       UNION ALL
 
       SELECT e.*, tree.path || '/' || e.name AS path
       FROM "Entity" e
       JOIN tree ON e.parent_id = tree.id 
-      WHERE ${req.path} LIKE tree.path || '/' || e.name || '%'
-    )
-    (SELECT * FROM tree);
+      WHERE ${req.body.path} LIKE tree.path || '/' || e.name || '%'
+    ) 
+
+    SELECT * FROM tree WHERE path=${req.body.path} AND type='FOLDER';
     `
 
     const parent = searchResult[0]
@@ -141,6 +144,39 @@ const postUpload = [
   },
 ]
 
+const postCreateFolder = [
+  checkAuthentication,
+  async (req, res) => {
+    const searchResult = await prisma.$queryRaw`
+    WITH RECURSIVE tree AS (
+      SELECT *, '/' || name AS path
+      FROM "Entity"
+      WHERE parent_id IS NULL
+
+      UNION ALL
+
+      SELECT e.*, tree.path || '/' || e.name AS path
+      FROM "Entity" e
+      JOIN tree ON e.parent_id = tree.id 
+      WHERE ${req.body.path} LIKE tree.path || '/' || e.name || '%'
+    ) 
+
+    SELECT * FROM tree WHERE path=${req.body.path} AND type='FOLDER';
+    `
+
+    const parent = searchResult[0]
+    await prisma.entity.create({
+      data: {
+        name: req.body.name,
+        type: EntityType.FOLDER,
+        parent: parent ? { connect: { id: parent.id } } : undefined,
+        owner: { connect: { id: req.user.id } },
+      },
+    })
+    res.redirect(req.body.path)
+  },
+]
+
 export default {
   getHome,
   getLogin,
@@ -150,4 +186,5 @@ export default {
   getLogout,
   getFolder,
   postUpload,
+  postCreateFolder,
 }
