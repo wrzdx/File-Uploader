@@ -1,4 +1,5 @@
 import path from "path"
+import crypto from "crypto"
 import { EntityType } from "../lib/prisma.js"
 import {
   checkAccess,
@@ -10,6 +11,7 @@ import { formatDate, formatSize, parsePath } from "../utils/utils.js"
 import upload from "../lib/multer.js"
 import { unlink } from "fs/promises"
 import {
+  sanitizeParamPath,
   validateGetFolder,
   validateParentId,
   validatePath,
@@ -185,6 +187,53 @@ const postDelete = [
   },
 ]
 
+const postShareLink = [
+  checkAuthentication,
+  body("duration").isInt({ gt: 0 }).withMessage("Invalid duration").toInt(),
+  body("id").isInt().withMessage("Invalid id").toInt(),
+  async (req, res) => {
+    const { id, duration } = matchedData(req)
+    const entity = await entityService.getEntity(id)
+    if (!entity) {
+      throw new Error("Entity not found")
+    }
+    if (entity.type !== EntityType.FOLDER) {
+      throw new Error("Entity is not folder")
+    }
+    if (entity.owner_id !== req.user.id) {
+      throw new Error("Don't have access")
+    }
+    const expiresAt = new Date(Date.now() + duration * 60 * 1000)
+    const token = crypto.randomBytes(32).toString("hex")
+    const shareLink = await entityService.createShareLink(
+      token,
+      id,
+      req.user.id,
+      expiresAt,
+    )
+
+    res.json(shareLink.token)
+  },
+]
+
+const getFolderByShareLink = [
+  sanitizeParamPath,
+  async (req, res) => {
+    const {token} = req.params
+    const {path} = matchedData(req)
+    const shareLink = entityService.getShareLink(token)
+    if (!shareLink) {
+      throw new Error('Share link not found')
+    }
+
+    if (shareLink.expires_at > Date.now()) {
+      throw new Error('Share link expired')
+    }
+
+    
+  }
+]
+
 export default {
   getFolder,
   postUpload,
@@ -192,4 +241,5 @@ export default {
   getDownload,
   postRename,
   postDelete,
+  postShareLink,
 }

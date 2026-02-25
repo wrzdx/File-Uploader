@@ -90,6 +90,25 @@ async function deleteEntity(id) {
       `
 }
 
+async function createShareLink(token, folder_id, owner_id, expires_at) {
+  return await prisma.shareLink.create({
+    data: {
+      token,
+      folder_id,
+      owner_id,
+      expires_at,
+    },
+  })
+}
+
+async function getShareLink(token) {
+  return await prisma.shareLink.findFirst({
+    where: {
+      token,
+    },
+  })
+}
+
 export default {
   getFolderByPath,
   uploadFile,
@@ -97,4 +116,7 @@ export default {
   getEntity,
   renameEntity,
   deleteEntity,
+  createShareLink,
+  getShareLink,
+  getFolderByIdAndPath
 }

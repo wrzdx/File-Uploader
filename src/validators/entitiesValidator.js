@@ -1,4 +1,11 @@
 import { body, param, query } from "express-validator"
+const sanitizeParamPath = param("path").customSanitizer((value) => {
+  const path = "/" + value.join("/")
+  if (path.endsWith("/")) {
+    return path.slice(0, -1)
+  }
+  return path
+})
 
 const validateGetFolder = [
   query("upload")
@@ -20,13 +27,7 @@ const validateGetFolder = [
     .isBoolean()
     .withMessage("Invalid order option")
     .toBoolean(),
-  param("path").customSanitizer((value) => {
-    const path = "/" + value.join("/")
-    if (path.endsWith("/")) {
-      return path.slice(0, -1)
-    }
-    return path
-  }),
+  sanitizeParamPath,
 ]
 
 const validatePath = body("path")
@@ -51,4 +52,4 @@ const validateParentId = body("parent_id")
   .withMessage("Invalid parent id")
   .toInt()
 
-export { validateGetFolder, validatePath, validateParentId }
+export { validateGetFolder, validatePath, validateParentId, sanitizeParamPath }

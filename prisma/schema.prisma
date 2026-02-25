@@ -8,10 +8,11 @@ datasource db {
 }
 
 model User {
-  id       Int      @id @default(autoincrement())
-  username String   @unique
-  password String
-  entities Entity[]
+  id         Int         @id @default(autoincrement())
+  username   String      @unique
+  password   String
+  entities   Entity[]
+  shareLinks ShareLink[]
 }
 
 model Session {
@@ -22,17 +23,18 @@ model Session {
 }
 
 model Entity {
-  id         Int        @id @default(autoincrement())
+  id         Int         @id @default(autoincrement())
   type       EntityType
   name       String
   source_url String?
   size       Int?
-  created_at DateTime   @default(now())
-  children   Entity[]   @relation("Tree")
-  parent     Entity?    @relation("Tree", fields: [parent_id], references: [id])
+  created_at DateTime    @default(now())
+  children   Entity[]    @relation("Tree")
+  parent     Entity?     @relation("Tree", fields: [parent_id], references: [id])
   parent_id  Int?
-  owner      User       @relation(fields: [owner_id], references: [id])
+  owner      User        @relation(fields: [owner_id], references: [id])
   owner_id   Int
+  shareLinks ShareLink[]
 
   @@unique([name, type, parent_id])
 }
@@ -40,4 +42,15 @@ model Entity {
 enum EntityType {
   FOLDER
   FILE
+}
+
+model ShareLink {
+  id         Int      @id @default(autoincrement())
+  token      String   @unique
+  expires_at DateTime
+  created_at DateTime @default(now())
+  folder     Entity   @relation(fields: [folder_id], references: [id])
+  folder_id  Int
+  owner      User     @relation(fields: [owner_id], references: [id])
+  owner_id   Int
 }

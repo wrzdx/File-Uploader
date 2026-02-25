@@ -16,5 +16,6 @@ router.post("/upload-file", controller.postUpload)
 router.post("/newfolder", controller.postCreateFolder)
 router.post("/rename", controller.postRename)
 router.post("/delete", controller.postDelete)
+router.post('/share-folder', controller.postShareLink)
 
 export default router
