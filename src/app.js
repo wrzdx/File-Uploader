@@ -20,11 +20,20 @@ app.use(passport.session())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
+
 passport.use(localStrategy)
 passport.serializeUser(serializer)
 passport.deserializeUser(deserializer)
 
 app.use("/", router)
+app.use((err, req, res, next) => {
+  console.error(err)
+
+  const message = err.message || "Something went wrong"
+  const encodedErr = encodeURIComponent(JSON.stringify([message]))
+
+  res.redirect(`/folders/${req.user?.username}?errorMsgs=${encodedErr}`)
+})
 
 app.listen(PORT, (error) => {
   if (error) {

@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs"
 import { EntityType, prisma } from "../lib/prisma.js"
 import { checkAuthentication } from "../middlewares/middlewares.js"
 import { matchedData, validationResult } from "express-validator"
-import { validateUser } from "../validators/validator.js"
+import { validateUser } from "../validators/indexValidator.js"
 
 const getHome = [
   checkAuthentication,

@@ -9,9 +9,18 @@
 </head>
 
 <body>
+  <% if (locals.errorMsgs && locals.errorMsgs.length) { %>
+  <script>
+    const errors = <%- JSON.stringify(errorMsgs) %>;
+    alert(errors.join("\n"));
+    window.location.href = '/';
+  </script>
+  <% }  else {%>
   <%- include("./partials/header") %>
   <%- include("./partials/" + page) %>
   <%- include("./partials/footer") %>
+  <% } %>
 </body>
+
 
 </html>

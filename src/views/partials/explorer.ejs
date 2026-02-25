@@ -64,7 +64,7 @@
       <a href="<%="/folders" + path + "?sort=name&desc=" + !desc%>" class="size">Size</a>
       <a href="<%="/folders" + path + "?sort=name&desc=" + !desc%>">Created</a>
     </div>
-    <% children.forEach((entity) => {%>
+    <% parent?.children.forEach((entity) => {%>
     <a href="<%=entity.type === 'FOLDER' ? "/folders" + path + "/"+ entity.name: "/download/" + entity.id %>"
         class="entry" data-id="<%= entity.id %>">
       <p class="withSvg">

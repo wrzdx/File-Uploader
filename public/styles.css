@@ -231,6 +231,8 @@ body {
 }
 
 .overlay {
+  background-color: black;
+  opacity: 0.5;
   position: absolute;
   inset: 0;
   cursor: default;
