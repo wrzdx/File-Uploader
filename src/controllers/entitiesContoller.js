@@ -1,6 +1,10 @@
 import path from "path"
 import { EntityType } from "../lib/prisma.js"
-import { checkAuthentication } from "../middlewares/middlewares.js"
+import {
+  checkAccess,
+  checkAuthentication,
+  folderExists,
+} from "../middlewares/middlewares.js"
 import { body, matchedData, param, validationResult } from "express-validator"
 import { formatDate, formatSize, parsePath } from "../utils/utils.js"
 import upload from "../lib/multer.js"
@@ -15,6 +19,8 @@ import entityService from "../services/entity.service.js"
 const getFolder = [
   checkAuthentication,
   validateGetFolder,
+  folderExists,
+  checkAccess,
   async (req, res) => {
     const flashErrors = req.query.errorMsgs
       ? JSON.parse(decodeURIComponent(req.query.errorMsgs))
@@ -35,10 +41,8 @@ const getFolder = [
 
     const { upload, newfolder, sort, desc, path } = matchedData(req)
 
-    const parent = await entityService.getFolderByPath(path)
-    if (!parent) {
-      throw new Error("Folder not found")
-    }
+    const parent = req.folder
+
     parent.children.sort((a, b) => {
       if (a[sort] < b[sort]) return desc ? 1 : -1
       if (a[sort] > b[sort]) return desc ? -1 : 1
@@ -83,6 +87,19 @@ const postUpload = [
       )
     }
     const { parent_id, path } = matchedData(req)
+    const folder = await entityService.getEntity(parent_id)
+    if (!folder) {
+      if (req.file) {
+        await unlink(req.file.path)
+      }
+      throw new Error("Folder not found")
+    }
+    if (folder.owner_id !== req.user.id) {
+      if (req.file) {
+        await unlink(req.file.path)
+      }
+      throw new Error("Don't have access")
+    }
     await entityService.uploadFile(req.file, parent_id, req.user.id)
     res.redirect("/folders" + path)
   },
@@ -95,6 +112,15 @@ const postCreateFolder = [
   body("name").not().contains("/"),
   async (req, res) => {
     const { parent_id, path, name } = matchedData(req)
+    const folder = await entityService.getEntity(parent_id)
+    if (!folder) {
+      throw new Error("Folder not found")
+    }
+    console.log(folder)
+    console.log(req.user)
+    if (folder.owner_id !== req.user.id) {
+      throw new Error("Don't have access")
+    }
     await entityService.createFolder(name, parent_id, req.user.id)
     res.redirect("/folders" + path)
   },
@@ -105,7 +131,13 @@ const getDownload = [
   param("id").isInt().withMessage("Invalid id").toInt(),
   async (req, res) => {
     const { id } = matchedData(req)
-    const file = await entityService.getFile(id)
+    const file = await entityService.getEntity(id)
+    if (!file || file.type !== EntityType.FILE) {
+      throw new Error("File not found")
+    }
+    if (file.owner_id !== req.user.id) {
+      throw new Error("Don't have access")
+    }
     const filePath = path.join(process.cwd(), file.source_url)
     res.download(filePath, file.name)
   },
@@ -118,6 +150,13 @@ const postRename = [
   validatePath,
   async (req, res) => {
     const { newname, id, path } = matchedData(req)
+    const entity = await entityService.getEntity(id)
+    if (!entity) {
+      throw new Error("Entity not found")
+    }
+    if (entity.owner_id !== req.user.id) {
+      throw new Error("Don't have access")
+    }
     await entityService.renameEntity(id, newname)
     res.redirect("/folders" + path)
   },
@@ -129,6 +168,13 @@ const postDelete = [
   validatePath,
   async (req, res) => {
     const { id, path } = matchedData(req)
+    const entity = await entityService.getEntity(id)
+    if (!entity) {
+      throw new Error("Entity not found")
+    }
+    if (entity.owner_id !== req.user.id) {
+      throw new Error("Don't have access")
+    }
     const deleted = await entityService.deleteEntity(id)
     await Promise.all(
       deleted

@@ -23,7 +23,7 @@ async function getFolderByPath(path) {
       WHERE parent_id IN (
         SELECT id FROM tree WHERE path = ${path} AND type='FOLDER'
       )
-    ) 
+    ) ORDER BY id
     `
   if (!parent) return null
   parent.children = children
@@ -56,7 +56,7 @@ async function createFolder(name, parent_id, owner_id) {
   })
 }
 
-async function getFile(id) {
+async function getEntity(id) {
   return await prisma.entity.findUnique({
     where: {
       id,
@@ -94,7 +94,7 @@ export default {
   getFolderByPath,
   uploadFile,
   createFolder,
-  getFile,
+  getEntity,
   renameEntity,
-  deleteEntity
+  deleteEntity,
 }
