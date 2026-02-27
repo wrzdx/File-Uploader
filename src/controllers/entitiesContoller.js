@@ -75,13 +75,11 @@ const postUpload = [
     const errors = validationResult(req)
 
     if (!errors.isEmpty()) {
-      return next(
-        new Error(
-          errors
-            .array()
-            .map((e) => e.msg)
-            .join(", "),
-        ),
+      throw new Error(
+        errors
+          .array()
+          .map((e) => e.msg)
+          .join(", "),
       )
     }
     const { parent_id, path } = matchedData(req)
@@ -101,8 +99,25 @@ const postCreateFolder = [
   checkAuthentication,
   validateParentId,
   validatePath,
-  body("name").not().contains("/"),
+  body("name")
+    .trim()
+    .notEmpty()
+    .withMessage("Empty name")
+    .bail()
+    .not()
+    .contains("/")
+    .withMessage("Name can't contain /"),
   async (req, res) => {
+    const errors = validationResult(req)
+
+    if (!errors.isEmpty()) {
+      throw new Error(
+        errors
+          .array()
+          .map((e) => e.msg)
+          .join(", "),
+      )
+    }
     const { parent_id, path, name } = matchedData(req)
     const folder = await entityService.getEntity(parent_id)
     if (!folder) {
@@ -119,6 +134,16 @@ const postCreateFolder = [
 const getDownload = [
   param("id").isInt().withMessage("Invalid id").toInt(),
   async (req, res) => {
+    const errors = validationResult(req)
+
+    if (!errors.isEmpty()) {
+      throw new Error(
+        errors
+          .array()
+          .map((e) => e.msg)
+          .join(", "),
+      )
+    }
     const { id } = matchedData(req)
     const file = await entityService.getEntity(id)
     if (!file || file.type !== EntityType.FILE) {
@@ -161,9 +186,26 @@ const getDownload = [
 const postRename = [
   checkAuthentication,
   body("id").isInt().withMessage("Invalid id").toInt(),
-  body("newname").not().contains("/"),
+  body("newname")
+    .trim()
+    .notEmpty()
+    .withMessage("Empty name")
+    .bail()
+    .not()
+    .contains("/")
+    .withMessage("Name can't contain /"),
   validatePath,
   async (req, res) => {
+    const errors = validationResult(req)
+
+    if (!errors.isEmpty()) {
+      throw new Error(
+        errors
+          .array()
+          .map((e) => e.msg)
+          .join(", "),
+      )
+    }
     const { newname, id, path } = matchedData(req)
     const entity = await entityService.getEntity(id)
     if (!entity) {
@@ -182,6 +224,16 @@ const postDelete = [
   body("id").isInt().withMessage("Invalid id").toInt(),
   validatePath,
   async (req, res) => {
+    const errors = validationResult(req)
+
+    if (!errors.isEmpty()) {
+      throw new Error(
+        errors
+          .array()
+          .map((e) => e.msg)
+          .join(", "),
+      )
+    }
     const { id, path } = matchedData(req)
     const entity = await entityService.getEntity(id)
     if (!entity) {
@@ -206,6 +258,16 @@ const postShareLink = [
   body("duration").isInt({ gt: 0 }).withMessage("Invalid duration").toInt(),
   body("id").isInt().withMessage("Invalid id").toInt(),
   async (req, res) => {
+    const errors = validationResult(req)
+
+    if (!errors.isEmpty()) {
+      throw new Error(
+        errors
+          .array()
+          .map((e) => e.msg)
+          .join(", "),
+      )
+    }
     const { id, duration } = matchedData(req)
     const entity = await entityService.getEntity(id)
     if (!entity) {
@@ -233,6 +295,16 @@ const postShareLink = [
 const getFolderByShareLink = [
   validateGetFolder,
   async (req, res) => {
+    const errors = validationResult(req)
+
+    if (!errors.isEmpty()) {
+      throw new Error(
+        errors
+          .array()
+          .map((e) => e.msg)
+          .join(", "),
+      )
+    }
     const { token } = req.params
     const shareLink = await entityService.getShareLink(token)
     if (!shareLink) {
