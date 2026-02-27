@@ -16,6 +16,7 @@ import {
   validatePath,
 } from "../validators/entitiesValidator.js"
 import entityService from "../services/entity.service.js"
+import supabaseAdmin from "../lib/supabase.js"
 
 const getFolder = [
   checkAuthentication,
@@ -74,10 +75,6 @@ const postUpload = [
     const errors = validationResult(req)
 
     if (!errors.isEmpty()) {
-      if (req.file) {
-        await unlink(req.file.path)
-      }
-
       return next(
         new Error(
           errors
@@ -90,15 +87,9 @@ const postUpload = [
     const { parent_id, path } = matchedData(req)
     const folder = await entityService.getEntity(parent_id)
     if (!folder) {
-      if (req.file) {
-        await unlink(req.file.path)
-      }
       throw new Error("Folder not found")
     }
     if (folder.owner_id !== req.user.id) {
-      if (req.file) {
-        await unlink(req.file.path)
-      }
       throw new Error("Don't have access")
     }
     await entityService.uploadFile(req.file, parent_id, req.user.id)
@@ -133,6 +124,7 @@ const getDownload = [
     if (!file || file.type !== EntityType.FILE) {
       throw new Error("File not found")
     }
+    const encoded = encodeURIComponent(file.name)
 
     if (file.owner_id !== req.user?.id) {
       const { token } = req.query
@@ -140,15 +132,29 @@ const getDownload = [
       if (token) {
         const shareLink = await entityService.getShareLink(token)
         if (shareLink?.owner_id === file.owner_id) {
-          const filePath = path.join(process.cwd(), file.source_url)
-          return res.download(filePath, file.name)
+          const { data, error } = await supabaseAdmin.storage
+            .from("files")
+            .download(file.storage_key)
+
+          res.setHeader(
+            "Content-Disposition",
+            `attachment; filename*=UTF-8''${encoded}`,
+          )
+          res.send(Buffer.from(await data.arrayBuffer()))
         }
       }
 
       throw new Error("Don't have access")
     }
-    const filePath = path.join(process.cwd(), file.source_url)
-    res.download(filePath, file.name)
+    const { data, error } = await supabaseAdmin.storage
+      .from("files")
+      .download(file.storage_key)
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename*=UTF-8''${encoded}`,
+    )
+    res.send(Buffer.from(await data.arrayBuffer()))
   },
 ]
 
@@ -185,12 +191,13 @@ const postDelete = [
       throw new Error("Don't have access")
     }
     const deleted = await entityService.deleteEntity(id)
-    await Promise.all(
-      deleted
-        .filter((e) => e.type === EntityType.FILE)
-        .map((e) => unlink(e.source_url).catch(() => {})),
-    )
-    res.redirect("/folders" + path)
+    const files = deleted.filter((e) => e.type === EntityType.FILE)
+
+    ;(await supabaseAdmin.storage
+      .from("files")
+      .remove(files.map((e) => e.storage_key))
+      .catch(() => {}),
+      res.redirect("/folders" + path))
   },
 ]
 

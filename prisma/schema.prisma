@@ -23,18 +23,18 @@ model Session {
 }
 
 model Entity {
-  id         Int         @id @default(autoincrement())
-  type       EntityType
-  name       String
-  source_url String?
-  size       Int?
-  created_at DateTime    @default(now())
-  children   Entity[]    @relation("Tree")
-  parent     Entity?     @relation("Tree", fields: [parent_id], references: [id])
-  parent_id  Int?
-  owner      User        @relation(fields: [owner_id], references: [id])
-  owner_id   Int
-  shareLinks ShareLink[]
+  id          Int         @id @default(autoincrement())
+  type        EntityType
+  name        String
+  storage_key String?
+  size        Int?
+  created_at  DateTime    @default(now())
+  children    Entity[]    @relation("Tree")
+  parent      Entity?     @relation("Tree", fields: [parent_id], references: [id])
+  parent_id   Int?
+  owner       User        @relation(fields: [owner_id], references: [id])
+  owner_id    Int
+  shareLinks  ShareLink[]
 
   @@unique([name, type, parent_id])
 }

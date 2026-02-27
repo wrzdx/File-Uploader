@@ -1,4 +1,6 @@
 import { EntityType, prisma } from "../lib/prisma.js"
+import supabaseAdmin from "../lib/supabase.js"
+import { randomUUID } from "crypto"
 
 async function getFolderByPath(path, startFolderId) {
   startFolderId = startFolderId ?? 1
@@ -33,12 +35,19 @@ async function getFolderByPath(path, startFolderId) {
 
 async function uploadFile(file, parent_id, owner_id) {
   const decodedName = Buffer.from(file.originalname, "latin1").toString("utf8")
+  const safeName = file.originalname.normalize("NFKD").replace(/[^\w.\-]/g, "_")
+
+  const key = `${parent_id}/${randomUUID()}_${safeName}`
+
+  const { data, error } = await supabaseAdmin.storage
+    .from("files")
+    .upload(key, file.buffer)
 
   await prisma.entity.create({
     data: {
       name: decodedName,
       type: EntityType.FILE,
-      source_url: file.path,
+      storage_key: key,
       size: file.size,
       parent: { connect: { id: parent_id } },
       owner: { connect: { id: owner_id } },
@@ -73,6 +82,7 @@ async function renameEntity(id, newname) {
 }
 
 async function deleteEntity(id) {
+  
   return await prisma.$queryRaw`
         WITH RECURSIVE tree AS (
           SELECT *, '/' || name AS path
@@ -108,8 +118,8 @@ async function getShareLink(token) {
       token,
     },
     include: {
-      owner: true
-    }
+      owner: true,
+    },
   })
 }
 
