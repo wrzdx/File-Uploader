@@ -2,6 +2,7 @@ export function parsePath(path, shareLink) {
   const parsed = path.slice(1).split("/")
   const urls = []
   let acc = !shareLink ? "/folders" : "/share-folder/" + shareLink.token
+  
   parsed.forEach((element) => {
     const decodedName = decodeURIComponent(element)
     acc += "/" + decodedName

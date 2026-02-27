@@ -70,7 +70,7 @@
           href="<%=(!locals.shareLink ? "/folders" : "/share-folder/" + shareLink.token) + path + "?sort=name&desc=" + !desc%>">Created</a>
     </div>
     <% parent?.children.forEach((entity) => {%>
-    <a href="<%=entity.type === 'FOLDER' ? (!locals.shareLink ? "/folders" : "/share-folder/" + shareLink.token) + path + "/"+ entity.name: "/download/" + entity.id  %>"
+    <a href="<%=entity.type === 'FOLDER' ? (!locals.shareLink ? "/folders" : "/share-folder/" + shareLink.token) + path + "/"+ entity.name: ("/download/" + entity.id + "?token=" + encodeURIComponent(locals.shareLink?.token))  %>"
         class="entry" data-id="<%= entity.id %>">
       <p class="withSvg">
         <% if (entity.type === 'FOLDER') {%>
@@ -134,7 +134,7 @@
       const nameEl = entry.querySelector('.name')
       const path = "<%= path %>"
       const id = entry.dataset.id
-      deleteBtn.addEventListener('click', async (e) => {
+      deleteBtn?.addEventListener('click', async (e) => {
         e.preventDefault()
         const confirmation = confirm(
           'Are you sure you want to delete the folder?')
@@ -164,7 +164,7 @@
         }
       })
 
-      editBtn.addEventListener('click', async (e) => {
+      editBtn?.addEventListener('click', async (e) => {
         e.preventDefault()
         const input = document.createElement("input")
         input.type = "text"
@@ -214,7 +214,7 @@
     })
 
   document.querySelector(".shareFolder")
-    .addEventListener('click', async (e) => {
+    ?.addEventListener('click', async (e) => {
       e.preventDefault()
       const duration = prompt("Duration of share folder link (minutes):")
       if (duration) {

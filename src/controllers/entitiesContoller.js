@@ -127,7 +127,6 @@ const postCreateFolder = [
 ]
 
 const getDownload = [
-  checkAuthentication,
   param("id").isInt().withMessage("Invalid id").toInt(),
   async (req, res) => {
     const { id } = matchedData(req)
@@ -135,7 +134,20 @@ const getDownload = [
     if (!file || file.type !== EntityType.FILE) {
       throw new Error("File not found")
     }
-    if (file.owner_id !== req.user.id) {
+
+    if (file.owner_id !== req.user?.id) {
+      const { token } = req.query
+      console.log(token)
+
+      if (token) {
+        const shareLink = await entityService.getShareLink(token)
+        console.log(shareLink)
+        if (shareLink?.owner_id === file.owner_id) {
+          const filePath = path.join(process.cwd(), file.source_url)
+          return res.download(filePath, file.name)
+        }
+      }
+
       throw new Error("Don't have access")
     }
     const filePath = path.join(process.cwd(), file.source_url)
@@ -229,12 +241,14 @@ const getFolderByShareLink = [
 
     const { sort, desc, path } = matchedData(req)
 
-    const parent = await entityService.getFolderByPath(path, shareLink.folder_id)
+    const parent = await entityService.getFolderByPath(
+      path,
+      shareLink.folder_id,
+    )
 
     if (!parent) {
-      throw new Error('Folder not found')
+      throw new Error("Folder not found")
     }
-
 
     parent.children.sort((a, b) => {
       if (a[sort] < b[sort]) return desc ? 1 : -1
@@ -263,5 +277,5 @@ export default {
   postRename,
   postDelete,
   postShareLink,
-  getFolderByShareLink
+  getFolderByShareLink,
 }
