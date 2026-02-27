@@ -107,6 +107,9 @@ async function getShareLink(token) {
     where: {
       token,
     },
+    include: {
+      owner: true
+    }
   })
 }
 

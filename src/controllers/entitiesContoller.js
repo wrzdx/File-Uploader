@@ -32,7 +32,6 @@ const getFolder = [
       ...flashErrors,
     ]
 
-
     if (errorMsgs.length !== 0) {
       return res.render("index", {
         title: "File Uploader | Error",
@@ -215,7 +214,7 @@ const postShareLink = [
     const token = crypto.randomBytes(32).toString("hex")
     const shareLink = await entityService.createShareLink(
       token,
-      id,
+      entity.parent_id,
       req.user.id,
       expiresAt,
     )
@@ -238,6 +237,9 @@ const getFolderByShareLink = [
     }
 
     const { sort, desc, path } = matchedData(req)
+    if (path === "") {
+      return res.redirect(`/share-folder/${token}/${shareLink.owner.username}`)
+    }
 
     const parent = await entityService.getFolderByPath(
       path,
