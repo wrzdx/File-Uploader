@@ -14,6 +14,7 @@
     <% }); %>
   </ul>
   <div class="actions">
+    <% if (!locals.shareLink) { %>
     <a class="button withSvg"
         href="<%="/folders" + path + '?newfolder=true' %>">
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
@@ -56,6 +57,7 @@
     <%- include("./fileUpload.ejs") %>
     <% } else if (locals.newfolder) {%>
     <%- include("./newFolder.ejs") %>
+    <% } %>
     <% } %>
   </div>
   <div class="entries">

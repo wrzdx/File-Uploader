@@ -118,8 +118,6 @@ const postCreateFolder = [
     if (!folder) {
       throw new Error("Folder not found")
     }
-    console.log(folder)
-    console.log(req.user)
     if (folder.owner_id !== req.user.id) {
       throw new Error("Don't have access")
     }
@@ -217,11 +215,10 @@ const postShareLink = [
 ]
 
 const getFolderByShareLink = [
-  sanitizeParamPath,
+  validateGetFolder,
   async (req, res) => {
     const { token } = req.params
-    const { path } = matchedData(req)
-    const shareLink = entityService.getShareLink(token)
+    const shareLink = await entityService.getShareLink(token)
     if (!shareLink) {
       throw new Error("Share link not found")
     }
@@ -229,6 +226,32 @@ const getFolderByShareLink = [
     if (shareLink.expires_at > Date.now()) {
       throw new Error("Share link expired")
     }
+
+    const { sort, desc, path } = matchedData(req)
+
+    const parent = await entityService.getFolderByPath(path, shareLink.folder_id)
+
+    if (!parent) {
+      throw new Error('Folder not found')
+    }
+
+
+    parent.children.sort((a, b) => {
+      if (a[sort] < b[sort]) return desc ? 1 : -1
+      if (a[sort] > b[sort]) return desc ? -1 : 1
+      return 0
+    })
+    res.render("index", {
+      title: "File Uploader | Home",
+      page: "explorer",
+      path,
+      parent,
+      shareLink,
+      desc: !!desc,
+      parsePath,
+      formatDate,
+      formatSize,
+    })
   },
 ]
 
@@ -240,4 +263,5 @@ export default {
   postRename,
   postDelete,
   postShareLink,
+  getFolderByShareLink
 }

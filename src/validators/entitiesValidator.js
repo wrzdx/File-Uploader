@@ -1,6 +1,9 @@
 import { body, param, query } from "express-validator"
+
 const sanitizeParamPath = param("path").customSanitizer((value) => {
+  value = value || []
   const path = "/" + value.join("/")
+
   if (path.endsWith("/")) {
     return path.slice(0, -1)
   }
@@ -33,7 +36,6 @@ const validateGetFolder = [
 const validatePath = body("path")
   .custom((value) => {
     const pathRegex = /^\/(?:[^\/]+(?:\/[^\/]+)*)?\/?$/
-    // console.log(value)
     if (!value.match(pathRegex)) {
       throw new Error("Invalid path")
     }
