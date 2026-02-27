@@ -11,7 +11,6 @@ import { formatDate, formatSize, parsePath } from "../utils/utils.js"
 import upload from "../lib/multer.js"
 import { unlink } from "fs/promises"
 import {
-  sanitizeParamPath,
   validateGetFolder,
   validateParentId,
   validatePath,
@@ -24,9 +23,8 @@ const getFolder = [
   folderExists,
   checkAccess,
   async (req, res) => {
-    const flashErrors = req.query.errorMsgs
-      ? JSON.parse(decodeURIComponent(req.query.errorMsgs))
-      : []
+    const flashErrors = req.query.errorMsgs ? [req.query.errorMsgs] : []
+
     const errorMsgs = [
       ...validationResult(req)
         .formatWith((error) => error.msg)
@@ -34,10 +32,12 @@ const getFolder = [
       ...flashErrors,
     ]
 
+
     if (errorMsgs.length !== 0) {
       return res.render("index", {
         title: "File Uploader | Error",
-        errorMsgs,
+        currentUser: req.user,
+        errorMsgs: JSON.stringify(errorMsgs),
       })
     }
 
@@ -137,11 +137,9 @@ const getDownload = [
 
     if (file.owner_id !== req.user?.id) {
       const { token } = req.query
-      console.log(token)
 
       if (token) {
         const shareLink = await entityService.getShareLink(token)
-        console.log(shareLink)
         if (shareLink?.owner_id === file.owner_id) {
           const filePath = path.join(process.cwd(), file.source_url)
           return res.download(filePath, file.name)
@@ -235,7 +233,7 @@ const getFolderByShareLink = [
       throw new Error("Share link not found")
     }
 
-    if (shareLink.expires_at > Date.now()) {
+    if (shareLink.expires_at < Date.now()) {
       throw new Error("Share link expired")
     }
 
@@ -258,6 +256,7 @@ const getFolderByShareLink = [
     res.render("index", {
       title: "File Uploader | Home",
       page: "explorer",
+      currentUser: req.user,
       path,
       parent,
       shareLink,

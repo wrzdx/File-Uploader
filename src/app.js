@@ -28,11 +28,8 @@ passport.deserializeUser(deserializer)
 app.use("/", router)
 app.use((err, req, res, next) => {
   console.error(err)
-
-  const message = err.message || "Something went wrong"
-  const encodedErr = encodeURIComponent(JSON.stringify([message]))
-
-  res.redirect(`/folders/${req.user?.username}?errorMsgs=${encodedErr}`)
+  const message = err.message || ["Something went wrong"]
+  res.redirect(`/folders/${req.user?.username}?errorMsgs=${message}`)
 })
 
 app.listen(PORT, (error) => {

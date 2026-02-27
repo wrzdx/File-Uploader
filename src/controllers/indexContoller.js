@@ -16,6 +16,7 @@ const getLogin = (req, res) => {
     title: "File Uploader | Login",
     page: "login",
     errorMessages,
+    errorMsgs: req.query.errorMsgs ? JSON.stringify([req.query.errorMsgs]) : [],
   })
 }
 

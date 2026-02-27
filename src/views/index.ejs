@@ -11,7 +11,7 @@
 <body>
   <% if (locals.errorMsgs && locals.errorMsgs.length) { %>
   <script>
-    const errors = <%- JSON.stringify(errorMsgs) %>;
+    const errors = <%- errorMsgs %>;
     alert(errors.join("\n"));
     window.location.href = '/';
   </script>

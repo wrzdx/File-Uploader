@@ -1,4 +1,4 @@
-import { matchedData } from "express-validator"
+import { matchedData, validationResult } from "express-validator"
 import entityService from "../services/entity.service.js"
 
 const checkAuthentication = (req, res, next) => {
@@ -6,7 +6,11 @@ const checkAuthentication = (req, res, next) => {
     return next()
   }
 
-  res.redirect("/login")
+  if (!req.query.errorMsgs || req.query.errorMsgs.length === 0) {
+    return res.redirect("/login")
+  }
+
+  res.redirect("/login?errorMsgs=" + req.query.errorMsgs)
 }
 
 const folderExists = async (req, res, next) => {
