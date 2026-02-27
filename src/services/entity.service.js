@@ -1,11 +1,12 @@
 import { EntityType, prisma } from "../lib/prisma.js"
 
-async function getFolderByPath(path) {
+async function getFolderByPath(path, startFolderId) {
+  startFolderId = startFolderId ?? 1
   const [parent, ...children] = await prisma.$queryRaw`
     WITH RECURSIVE tree AS (
-      SELECT *, '/' || name AS path
+      SELECT *, '' AS path
       FROM "Entity"
-      WHERE parent_id IS NULL
+      WHERE id=${startFolderId}
 
       UNION ALL
 
@@ -118,5 +119,5 @@ export default {
   deleteEntity,
   createShareLink,
   getShareLink,
-  getFolderByIdAndPath
+  getFolderByPath,
 }

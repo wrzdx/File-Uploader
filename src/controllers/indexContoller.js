@@ -1,9 +1,8 @@
 import passport from "passport"
-import bcrypt from "bcryptjs"
-import { EntityType, prisma } from "../lib/prisma.js"
 import { checkAuthentication } from "../middlewares/middlewares.js"
 import { matchedData, validationResult } from "express-validator"
 import { validateUser } from "../validators/indexValidator.js"
+import indexService from "../services/index.service.js"
 
 const getHome = [
   checkAuthentication,
@@ -50,16 +49,7 @@ const postSignUp = [
       })
     }
     const { password, username } = matchedData(req)
-    const hashedPassword = await bcrypt.hash(password, 10)
-    await prisma.user.create({
-      data: {
-        username,
-        password: hashedPassword,
-        entities: {
-          create: { type: EntityType.FOLDER, name: username },
-        },
-      },
-    })
+    await indexService.createUser(username, password)
     res.redirect("/login")
   },
 ]

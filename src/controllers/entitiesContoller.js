@@ -219,19 +219,17 @@ const postShareLink = [
 const getFolderByShareLink = [
   sanitizeParamPath,
   async (req, res) => {
-    const {token} = req.params
-    const {path} = matchedData(req)
+    const { token } = req.params
+    const { path } = matchedData(req)
     const shareLink = entityService.getShareLink(token)
     if (!shareLink) {
-      throw new Error('Share link not found')
+      throw new Error("Share link not found")
     }
 
     if (shareLink.expires_at > Date.now()) {
-      throw new Error('Share link expired')
+      throw new Error("Share link expired")
     }
-
-    
-  }
+  },
 ]
 
 export default {
