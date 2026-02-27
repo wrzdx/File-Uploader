@@ -1,6 +1,6 @@
 <main class="view">
   <ul class="path">
-    <% parsePath(path).forEach((element, idx) => { %>
+    <% parsePath(path, locals.shareLink).forEach((element, idx) => { %>
     <li>
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
           fill="currentColor" class="bi bi-chevron-right" viewBox="0 0 16 16"
@@ -62,13 +62,15 @@
   </div>
   <div class="entries">
     <div class="params">
-      <a href="<%="/folders" + path + "?sort=name&desc=" + !desc%>">Name</a>
-      <a href="<%="/folders" + path + "?sort=name&desc=" + !desc%>"
+      <a
+          href="<%=(!locals.shareLink ? "/folders" : "/share-folder/" + shareLink.token) + path + "?sort=name&desc=" + !desc%>">Name</a>
+      <a href="<%=(!locals.shareLink ? "/folders" : "/share-folder/" + shareLink.token) + path + "?sort=name&desc=" + !desc%>"
           class="size">Size</a>
-      <a href="<%="/folders" + path + "?sort=name&desc=" + !desc%>">Created</a>
+      <a
+          href="<%=(!locals.shareLink ? "/folders" : "/share-folder/" + shareLink.token) + path + "?sort=name&desc=" + !desc%>">Created</a>
     </div>
     <% parent?.children.forEach((entity) => {%>
-    <a href="<%=entity.type === 'FOLDER' ? "/folders" + path + "/"+ entity.name: "/download/" + entity.id %>"
+    <a href="<%=entity.type === 'FOLDER' ? (!locals.shareLink ? "/folders" : "/share-folder/" + shareLink.token) + path + "/"+ entity.name: "/download/" + entity.id  %>"
         class="entry" data-id="<%= entity.id %>">
       <p class="withSvg">
         <% if (entity.type === 'FOLDER') {%>
@@ -93,6 +95,7 @@
       </p>
       <p><%= formatDate(entity.create_at) %></p>
       <p class="entityActions">
+        <% if (!locals.shareLink) { %>
         <button aria-label="Edit" title="Edit" class="button edit">
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
               viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -116,6 +119,7 @@
             </path>
           </svg>
         </button>
+        <% } %>
       </p>
     </a>
     <% }) %>
@@ -230,9 +234,9 @@
           })
 
           if (response.ok) {
-            const base = window.location.origin 
+            const base = window.location.origin
             const token = await response.json()
-            const url =  `${base}/share-folder/${token}`
+            const url = `${base}/share-folder/${token}`
             alert("Your share link: " + url)
           } else {
             alert("Failed to share folder")
